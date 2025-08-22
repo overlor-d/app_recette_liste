@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ sl.title }} — Liste de courses{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h4 m-0">{{ sl.title }}</h1>
+    <div class="text-secondary small">Créée le {{ sl.created_at.strftime("%d/%m/%Y %H:%M") }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('main.shopping_lists_regenerate', sid=sl.id) }}">
+      <button class="btn btn-outline-secondary" type="submit">Régénérer</button>
+    </form>
+    <a class="btn btn-outline-primary" href="{{ url_for('main.shopping_lists_index') }}">Toutes les listes</a>
+  </div>
+</div>
+
+<div id="shoppingListItems" class="list-group">
+  {% for it in items %}
+    <label class="list-group-item d-flex align-items-center gap-3 {% if it.checked %}opacity-50 text-decoration-line-through{% endif %}">
+      <input class="form-check-input me-2 js-toggle-item" type="checkbox"
+             {% if it.checked %}checked{% endif %}
+             data-toggle-url="{{ url_for('main.shopping_lists_toggle_item', sid=sl.id, item_id=it.id) }}">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <img src="{{ it.ingredient.image_url() }}" class="thumb" alt="">
+        <span class="fw-semibold">{{ it.ingredient.name }}</span>
+
+        {% if it.quantity is not none %}
+          {% if it.ingredient.unit == 'piece' %}
+            <span class="badge badge-soft">{{ it.quantity|int }} {{ it.ingredient.unit }}</span>
+          {% else %}
+            {# affichage propre: max 3 décimales, trim des zéros #}
+            {% set q = ('%.3f' % it.quantity).rstrip('0').rstrip('.') %}
+            <span class="badge badge-soft">{{ q }} {{ it.ingredient.unit }}</span>
+          {% endif %}
+        {% else %}
+          <span class="text-secondary small">quantité libre</span>
+        {% endif %}
+      </div>
+    </label>
+  {% else %}
+    <div class="list-group-item text-secondary">Aucun élément dans la liste.</div>
+  {% endfor %}
+</div>
+
+<div class="mt-4">
+  <h2 class="h6 text-secondary">Recettes incluses</h2>
+  <ul class="mb-0">
+    {% for link in sl.recipes %}
+      <li><a href="{{ url_for('main.recipes_show', rid=link.recipe.id) }}">{{ link.recipe.title }}</a></li>
+    {% else %}
+      <li class="text-secondary">—</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

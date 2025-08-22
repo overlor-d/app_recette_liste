@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Listes de courses{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 m-0">Listes de courses</h1>
+  <a class="btn btn-primary" href="{{ url_for('main.shopping_lists_new') }}">+ Nouvelle liste</a>
+</div>
+
+<div class="row g-3">
+  {% for sl in lists %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 card-hover">
+      <div class="card-body">
+        <h5 class="card-title mb-1"><a href="{{ url_for('main.shopping_lists_show', sid=sl.id) }}" class="text-decoration-none">{{ sl.title }}</a></h5>
+        <div class="text-secondary small">Créée le {{ sl.created_at.strftime("%d/%m/%Y %H:%M") }}</div>
+        <div class="mt-2 text-secondary small">{{ sl.items|length }} éléments</div>
+      </div>
+      <div class="card-footer bg-white border-0 pt-0 pb-3">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.shopping_lists_show', sid=sl.id) }}">Ouvrir</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="col-12 text-secondary">Aucune liste encore. Crée la tienne !</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -5,22 +5,33 @@
   <div class="col-lg-7">
     <img src="{{ recipe.image_url() }}" alt="" class="recipe-cover mb-3">
     <h1 class="h3">{{ recipe.title }}</h1>
-    <div class="mb-3">
-      {% for ing in recipe.ingredients %}
-        <span class="ingredient-chip">
-          <img src="{{ ing.image_url() }}" alt="">{{ ing.name }}
-        </span>
+
+    <h2 class="h5 mt-3">Ingrédients</h2>
+    <ul class="mb-3">
+      {% for ri in recipe.recipe_ingredients %}
+        <li>
+          <span class="fw-semibold">{{ ri.ingredient.name }}</span>
+          {% if ri.quantity is not none %}
+            — {{ ri.quantity|round(3) }} <span class="text-secondary text-uppercase">{{ ri.ingredient.unit }}</span>
+          {% else %}
+            — <span class="text-secondary">quantité libre</span>
+          {% endif %}
+        </li>
       {% endfor %}
-    </div>
+    </ul>
+
     <h2 class="h5">Instructions</h2>
     <div class="border rounded p-3 bg-white">
-      <pre class="m-0" style="white-space: pre-wrap; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">{{ recipe.instructions or "—" }}</pre>
+      <pre class="m-0" style="white-space: pre-wrap; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;">
+{{ recipe.instructions or "—" }}</pre>
     </div>
   </div>
   <div class="col-lg-5">
     <div class="card">
       <div class="card-body">
-        <a href="{{ url_for('main.recipes_edit', rid=recipe.id) }}" class="btn btn-outline-secondary w-100">Modifier la recette</a>
+        <a href="{{ url_for('main.recipes_edit', rid=recipe.id) }}" class="btn btn-outline-secondary w-100">
+          Modifier la recette
+        </a>
       </div>
     </div>
   </div>
