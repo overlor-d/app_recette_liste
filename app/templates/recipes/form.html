@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{% if recipe %}Modifier{% else %}Nouvelle{% endif %} recette{% endblock %}
+{% block content %}
+
+<h1 class="h4 mb-3">{% if recipe %}Modifier{% else %}Nouvelle{% endif %} recette</h1>
+
+<form method="post" enctype="multipart/form-data"
+      action="{% if recipe %}{{ url_for('main.recipes_update', rid=recipe.id) }}{% else %}{{ url_for('main.recipes_create') }}{% endif %}">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="mb-3">
+        <label class="form-label">Titre *</label>
+        <input class="form-control" name="title" required value="{{ recipe.title if recipe else '' }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Instructions</label>
+        <textarea class="form-control" name="instructions" rows="8" placeholder="Étapes, temps de cuisson, astuces...">{{ recipe.instructions if recipe else '' }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Photo</label>
+        {% if recipe and recipe.image_filename %}
+          <div class="mb-2"><img class="recipe-cover" src="{{ recipe.image_url() }}" alt=""></div>
+        {% endif %}
+        <input class="form-control" type="file" name="image" accept="image/*">
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="border rounded">
+        <div class="form-search">
+          <div class="d-flex align-items-center gap-2">
+            <input id="ingredientFilter" type="text" class="form-control" placeholder="Filtrer les ingrédients...">
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#quickAddIngredientModal">+ Ajouter</button>
+          </div>
+        </div>
+        <div class="p-3" style="max-height: 420px; overflow:auto;">
+          <div id="ingredientsList">
+            {% for ing in ingredients %}
+              <div class="form-check ingredient-item mb-2" data-name="{{ ing.name }}">
+                <input class="form-check-input" type="checkbox" value="{{ ing.id }}" id="ing-{{ ing.id }}" name="ingredients"
+                       {% if selected_ids and ing.id in selected_ids %}checked{% endif %}>
+                <label class="form-check-label d-flex align-items-center gap-2" for="ing-{{ ing.id }}">
+                  <img src="{{ ing.image_url() }}" class="thumb" alt="">
+                  <span>{{ ing.name }}</span>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+          {% if not ingredients %}
+            <div class="text-secondary small">Aucun ingrédient encore. Ajoute-en via le bouton “Ajouter”.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.recipes_index') }}">Annuler</a>
+  </div>
+</form>
+
+<!-- Modal: Ajouter un ingrédient -->
+<div class="modal fade" id="quickAddIngredientModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="quickAddIngredientForm" class="modal-content" enctype="multipart/form-data">
+      <div class="modal-header">
+        <h5 class="modal-title">Nouvel ingrédient</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Nom *</label>
+          <input name="name" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Photo</label>
+          <input type="file" name="image" class="form-control" accept="image/*">
+          <div class="form-text">Facultatif (PNG, JPG, GIF, WEBP)</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="submit">Ajouter</button>
+        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
